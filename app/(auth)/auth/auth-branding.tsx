@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import Image from "next/image"
 import { cn } from "@/lib/utils"
 import { Bot, Brain, Shield } from "lucide-react"
@@ -28,7 +28,7 @@ const slides: SlideData[] = [
             "สร้างฐานความรู้ AI ด้วย pgVector และ OpenAI Embeddings — ค้นหาข้อมูลจากความหมายได้อย่างแม่นยำ",
         image:
             "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=1200&h=1600&fit=crop&q=80",
-    }, 
+    },
     {
         icon: Shield,
         title: "Secure Authentication",
@@ -39,12 +39,27 @@ const slides: SlideData[] = [
     },
 ]
 
+const FADE_DURATION = 500 // ms — ต้องตรงกับ duration-500 ใน Tailwind
+
 export function AuthBranding() {
     const [activeIndex, setActiveIndex] = useState(0)
+    const [contentVisible, setContentVisible] = useState(true)
+
+    const goToSlide = useCallback((index: number) => {
+        setContentVisible(false)
+        setTimeout(() => {
+            setActiveIndex(index)
+            setContentVisible(true)
+        }, FADE_DURATION)
+    }, [])
 
     useEffect(() => {
         const interval = setInterval(() => {
-            setActiveIndex((prev) => (prev + 1) % slides.length)
+            setContentVisible(false)
+            setTimeout(() => {
+                setActiveIndex((prev) => (prev + 1) % slides.length)
+                setContentVisible(true)
+            }, FADE_DURATION)
         }, 6000)
         return () => clearInterval(interval)
     }, [])
@@ -54,23 +69,38 @@ export function AuthBranding() {
 
     return (
         <div className="relative h-full w-full overflow-hidden">
-            {/* Background Image */}
+            {/* Background Images — all rendered, opacity controls fade */}
             <div className="absolute inset-0">
-                <Image
-                    src={current.image}
-                    alt={current.title}
-                    fill
-                    className="object-cover transition-all duration-700"
-                    priority
-                    sizes="50vw"
-                />
+                {slides.map((slide, index) => (
+                    <div
+                        key={index}
+                        className={cn(
+                            "absolute inset-0 transition-opacity duration-500 ease-in-out",
+                            activeIndex === index ? "opacity-100" : "opacity-0"
+                        )}
+                    >
+                        <Image
+                            src={slide.image}
+                            alt={slide.title}
+                            fill
+                            className="object-cover"
+                            priority={index === 0}
+                            sizes="50vw"
+                        />
+                    </div>
+                ))}
                 {/* Dark overlay gradient */}
                 <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/50 to-black/30" />
             </div>
 
-            {/* Content */}
+            {/* Content — fade in/out on slide change */}
             <div className="relative flex h-full flex-col justify-end p-12">
-                <div className="space-y-6">
+                <div
+                    className={cn(
+                        "space-y-6 transition-opacity duration-500 ease-in-out",
+                        contentVisible ? "opacity-100" : "opacity-0"
+                    )}
+                >
                     {/* Feature Icon + Label */}
                     <div className="flex items-center gap-3">
                         <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10 backdrop-blur-sm">
@@ -111,7 +141,7 @@ export function AuthBranding() {
                     {slides.map((_, index) => (
                         <button
                             key={index}
-                            onClick={() => setActiveIndex(index)}
+                            onClick={() => goToSlide(index)}
                             className={cn(
                                 "h-2 rounded-full transition-all duration-300",
                                 activeIndex === index

@@ -1,24 +1,13 @@
-import { Metadata } from "next"
-import LoginForm from "./LoginForm"
+import LoginForm from "@/app/(auth)/auth/signin/LoginForm"
+import type { Metadata } from "next"
 
 export const metadata: Metadata = {
-    title: "เข้าสู่ระบบ",
-    description:
-        "เข้าสู่ระบบ AI Native App — แอปพลิเคชัน AI ครบวงจร พร้อม RAG Chatbot, Knowledge Base และ LINE Integration รองรับ Social Login ผ่าน Google, GitHub และ LINE",
-    keywords: [
-        "เข้าสู่ระบบ",
-        "Sign In",
-        "AI Native App",
-        "Better Auth",
-        "Social Login",
-        "Google Login",
-        "GitHub Login",
-        "LINE Login",
-        "Next.js Authentication",
-        "ระบบยืนยันตัวตน",
-    ],
+  title: "เข้าสู่ระบบ",
+  description: "Sign in to your account",
+  keywords: ["signin", "authentication", "login"],
+  authors: [{ name: "AI Native App Team", url: "https://ai-native-app.com" }],
 }
 
-export default function SignInPage() {
-    return <LoginForm />
+export default function SigninPage() {
+  return <LoginForm />
 }
